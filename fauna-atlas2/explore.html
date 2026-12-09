@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>探索動物｜Fauna Atlas</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,500&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"><link href="css/CircularCarousel.css" rel="stylesheet"></head>
+<body class="dark"><div id="nav"></div>
+<main class="container ex-head text-center">
+ <div class="kicker-serif">轉動環形圖庫</div>
+ <h1 class="display">Explore</h1>
+ <p class="mb-0">拖曳或滑動來轉動動物環，點選正面的動物即可進入介紹。</p>
+</main>
+<div class="ex-stage"><div id="carousel" style="width:100%;height:100%"></div></div>
+<div class="text-center"><a id="goto" class="btn btn-ochre btn-border" href="detail.html">認識動物</a></div>
+<div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="js/data.js"></script><script src="js/main.js"></script>
+<script type="text/babel" src="js/CircularCarousel.jsx"></script>
+<script type="text/babel">
+const exItems = ANIMALS.map(a => ({ src: imgUrl(a), alt: a.name + '，' + a.intro, title: a.name, subtitle: CATEGORIES[a.cat] }));
+let exFront = 0;
+const exGo = document.getElementById('goto');
+const exSync = i => { exFront = i; exGo.href = 'detail.html?id=' + ANIMALS[i].id; exGo.querySelector('.bb-text').textContent = '認識' + ANIMALS[i].name; };
+exSync(0);
+ReactDOM.createRoot(document.getElementById('carousel')).render(
+  <CircularCarousel items={exItems} preset="cylinder" intro="rise" cardWidth={240} aspectRatio={1} speed={10}
+    captions fadeColor="#161a17" onChange={exSync}
+    onItemClick={(item, i) => { if (i === exFront) location.href = 'detail.html?id=' + ANIMALS[i].id; }} />
+);
+</script></body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>探索動物｜Fauna Atlas</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,500&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"><link href="css/CircularCarousel.css" rel="stylesheet"><link href="css/FlipCard.css" rel="stylesheet"></head>
+<body class="dark"><div id="nav"></div>
+<main class="container ex-head text-center">
+ <div class="kicker-serif">轉動環形圖庫</div>
+ <h1 class="display">Explore</h1>
+ <p class="mb-0">拖曳或滑動來轉動動物環，點選正面的動物會翻開簡介卡片，再從卡片進入完整介紹。</p>
+</main>
+<div class="ex-stage"><div id="carousel" style="width:100%;height:100%"></div></div>
+<div class="text-center"><a id="goto" class="btn btn-ochre btn-border" href="detail.html">翻開卡片</a></div>
+<div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="js/data.js"></script><script src="js/main.js"></script>
+<script type="text/babel" src="js/CircularCarousel.jsx"></script>
+<script type="text/babel" src="js/FlipCard.jsx"></script>
+<script type="text/babel">
+const exItems = ANIMALS.map(a => ({ src: imgUrl(a), alt: a.name + '，' + a.intro, title: a.name, subtitle: CATEGORIES[a.cat] }));
+let exFront = 0;
+const exGo = document.getElementById('goto');
+const exSync = i => { exFront = i; exGo.querySelector('.bb-text').textContent = '翻開' + ANIMALS[i].name + '的卡片'; };
+exGo.onclick = e => { e.preventDefault(); window.exOpen && window.exOpen(exFront); };
+exSync(0);
+
+// 按鈕（與全站 .btn-border 相同的 Uiverse 邊框動畫）
+const Fx = ({ href, onClick, className = '', children }) => (
+  <a className={'btn btn-border ' + className} href={href} onClick={onClick}>
+    <span className="bb-text">{children}</span><span className="bb-shine" />
+    <span className="bb-c tl" /><span className="bb-c tr" /><span className="bb-c bl" /><span className="bb-c br" />
+  </a>
+);
+
+// 卡片背面：精簡介紹
+const CardBack = ({ a }) => (
+  <div className="fc-back">
+    <div className="fc-eyebrow">{CATEGORIES[a.cat]}</div>
+    <h3>{a.name}</h3>
+    <dl>
+      <dt>中文名</dt><dd>{a.name}</dd>
+      <dt>學名</dt><dd><em>{a.latin}</em></dd>
+      <dt>分類</dt><dd>{CATEGORIES[a.cat]}</dd>
+      <dt>保育狀態</dt><dd>{a.status}</dd>
+      <dt>棲息地</dt><dd>{a.habitat}</dd>
+    </dl>
+    <p className="fc-hint">再點一下翻回正面</p>
+  </div>
+);
+const CardFront = ({ a }) => (
+  <div className="fc-front">
+    <img src={imgUrl(a)} alt={a.name} draggable={false} />
+    <div className="fc-cap"><span>{a.name}</span><small>點擊翻面</small></div>
+  </div>
+);
+
+function ExploreApp() {
+  const [pick, setPick] = React.useState(null);
+  React.useEffect(() => {
+    window.exOpen = setPick;
+    const esc = e => { if (e.key === 'Escape') setPick(null); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, []);
+  const a = pick === null ? null : ANIMALS[pick];
+  return (
+    <>
+      <CircularCarousel items={exItems} preset="cylinder" intro="rise" cardWidth={240} aspectRatio={1} speed={10}
+        captions fadeColor="#161a17" onChange={exSync}
+        onItemClick={(item, i) => { if (i === exFront) setPick(i); }} />
+      {a && (
+        <div className="fc-overlay" role="dialog" aria-modal="true" aria-label={a.name + '卡片'} onClick={() => setPick(null)}>
+          <div className="fc-box" onClick={e => e.stopPropagation()}>
+            <FlipCard key={a.id} ariaLabel={'翻轉' + a.name + '卡片'} axis="y" width={300} height={420}
+              background="#1b211d" color="#eef2ea" front={<CardFront a={a} />} back={<CardBack a={a} />} />
+            <div className="fc-actions">
+              <Fx href={'detail.html?id=' + a.id} className="btn-ochre">進入完整介紹</Fx>
+              <Fx href="#" className="btn-ghost" onClick={e => { e.preventDefault(); setPick(null); }}>關閉</Fx>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('carousel')).render(<ExploreApp />);
+</script></body></html>

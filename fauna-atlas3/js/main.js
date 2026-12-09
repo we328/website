@@ -1,0 +1,70 @@
+const imgUrl=a=>`images/${a.id}.svg`;
+const here=location.pathname.split("/").pop()||"index.html";
+// 共用導覽列與頁尾（全站同一份）
+const links=[["index.html","HOME 首頁"],["animals.html","ANIMALS 動物圖鑑"],["explore.html","EXPLORE 探索"],["about.html","ABOUT 關於我們"]];
+document.getElementById("nav").innerHTML=`<nav class="navbar navbar-expand-md site-nav"><div class="container">
+<a class="navbar-brand" href="index.html">Fauna Atlas</a>
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#m" aria-label="選單"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse justify-content-end" id="m"><ul class="navbar-nav gap-md-3">
+${links.map(([h,t])=>`<li><a class="nav-link ${h===here||(here==='detail.html'&&h==='animals.html')?'active':''}" href="${h}">${t}</a></li>`).join("")}
+</ul></div></div></nav>`;
+document.getElementById("footer").innerHTML=`<footer class="site-footer"><div class="container"><div class="row g-4">
+<div class="col-md-5"><div class="display h4 text-white">Fauna Atlas</div><p>用清楚的文字與影像，認識地球上的動物。</p></div>
+<div class="col-md-4"><div class="text-white mb-2">聯絡資訊</div>hello@faunaatlas.example<br>台灣 台中市</div>
+<div class="col-md-3"><div class="text-white mb-2">追蹤我們</div><a href="#">Instagram</a><br><a href="#">Facebook</a><br><a href="#">YouTube</a></div>
+</div><hr><small>© 2026 Fauna Atlas. 圖片版權屬原攝影者所有。</small></div></footer>`;
+
+const card=a=>`<div class="col-6 col-lg-3"><a class="a-card" href="detail.html?id=${a.id}">
+<img loading="lazy" src="${imgUrl(a)}" alt="${a.name}"><div class="meta"><span class="tag">${CATEGORIES[a.cat]}</span>
+<h3>${a.name}</h3><em>${a.latin}</em><div class="credit">◎ 插畫｜Fauna Atlas</div></div></a></div>`;
+
+// 首頁
+const feat=document.getElementById("featured");
+if(feat) feat.innerHTML=["elephant","owl","orca","capybara"].map(id=>card(ANIMALS.find(a=>a.id===id))).join("");
+document.querySelectorAll("[data-bg]").forEach(el=>{const a=ANIMALS.find(x=>x.id===el.dataset.bg);if(a)el.style.backgroundImage=`url(${imgUrl(a,1600,900)})`});
+
+// 動物圖鑑：分類篩選 + 搜尋
+const grid=document.getElementById("grid");
+if(grid){
+ let cat=new URLSearchParams(location.search).get("cat")||"all", q="";
+ const bar=document.getElementById("filters");
+ bar.innerHTML=[["all","全部"],...Object.entries(CATEGORIES)].map(([k,v])=>`<button class="btn btn-border" data-c="${k}">${v}</button>`).join("");
+ const render=()=>{
+  const list=ANIMALS.filter(a=>(cat==="all"||a.cat===cat)&&(a.name+a.latin).toLowerCase().includes(q));
+  grid.innerHTML=list.length?list.map(card).join(""):`<p class="col-12">找不到符合的動物，請換個關鍵字或分類。</p>`;
+  bar.querySelectorAll(".btn").forEach(b=>b.classList.toggle("on",b.dataset.c===cat));
+ };
+ bar.onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;render()}};
+ document.getElementById("search").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+ render();
+}
+
+// 詳細頁
+const d=document.getElementById("detail");
+if(d){
+ const id=new URLSearchParams(location.search).get("id");
+ const a=ANIMALS.find(x=>x.id===id)||ANIMALS[0];
+ document.title=`${a.name}｜Fauna Atlas`;
+ const rel=ANIMALS.filter(x=>x.cat===a.cat&&x.id!==a.id).concat(ANIMALS.filter(x=>x.cat!==a.cat)).slice(0,4);
+ d.innerHTML=`<header class="d-hero" style="background-image:url(${imgUrl(a,1600,900)})"><div class="container inner">
+ <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">首頁</a></li>
+ <li class="breadcrumb-item"><a href="animals.html?cat=${a.cat}">${CATEGORIES[a.cat]}</a></li><li class="breadcrumb-item active text-white">${a.name}</li></ol></nav>
+ <div class="latin">${a.latin}</div><h1>${a.name}</h1><p class="lead mb-0">${a.intro}</p></div></header>
+ <main class="container py-4"><div class="row g-5"><div class="col-lg-8">
+ <figure class="d-fig"><img src="${imgUrl(a)}" alt="${a.name}"><figcaption>${a.name} ｜Fauna Atlas</figcaption></figure>
+ <div class="two-col"><section class="d-block"><h2>外觀特徵</h2><p>${a.look}</p></section>
+ <section class="d-block"><h2>生活習性</h2><p>${a.habit}</p></section></div>
+ <section class="d-block"><h2>棲息環境</h2><p>${a.habitat}</p></section>
+ <section class="d-block"><h2>有趣的小知識</h2><ul class="facts">${a.facts.map(f=>`<li>${f.replace(/^([^：]+)：/,"<strong>$1</strong>：")}</li>`).join("")}</ul></section></div>
+ <aside class="col-lg-4"><dl class="info-box"><dt>中文名</dt><dd>${a.name}</dd><dt>學名</dt><dd><em>${a.latin}</em></dd>
+ <dt>分類</dt><dd>${CATEGORIES[a.cat]}</dd><dt>保育狀態</dt><dd>${a.status}</dd></dl>
+ <button class="btn btn-ochre btn-border w-100 mb-2" id="view3d" type="button">查看 3D 模型</button>
+ <button class="btn btn-ochre btn-border w-100 mb-2" id="snd" type="button">▶ 聆聽叫聲</button>
+ <a class="btn btn-ochre btn-border w-100" href="animals.html?cat=${a.cat}">返回動物圖鑑</a></aside></div>
+ <div class="d-block mt-4"><h2>你可能也想看</h2><div class="row g-3">${rel.map(card).join("")}</div></div></main>`;
+}
+
+// From Uiverse.io by tirth_5172 - https://uiverse.io/tirth_5172/yellow-pug-84 (MIT License, Copyright (c) tirth_5172)
+// 把所有 .btn-border 按鈕加上光澤與四角邊框
+document.querySelectorAll(".btn-border").forEach(b=>{if(b.dataset.fx)return;b.dataset.fx=1;
+ b.innerHTML=`<span class="bb-text">${b.innerHTML}</span><span class="bb-shine"></span><span class="bb-c tl"></span><span class="bb-c tr"></span><span class="bb-c bl"></span><span class="bb-c br"></span>`});
