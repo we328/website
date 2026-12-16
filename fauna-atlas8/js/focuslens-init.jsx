@@ -1,0 +1,13 @@
+// 把詳細頁中間的橫幅圖換成 FocusLens 放大鏡（不需要改動 main.js）
+(function () {
+  const holder = document.querySelector('.d-fig .a-img');
+  const old = holder && holder.querySelector('img');
+  if (!old) return;
+  const src = old.getAttribute('src'), alt = old.alt || '動物圖片';
+  const cap = holder.parentElement.querySelector('figcaption');
+  if (cap) cap.textContent += '　・　移動滑鼠使用放大鏡，點一下可固定，Esc 取消';
+  holder.innerHTML = '';
+  ReactDOM.createRoot(holder).render(
+    <FocusLens src={src} alt={alt} zoom={2.4} diameter={170} width={1200} aspectRatio="16 / 9" radius={6} />
+  );
+})();
