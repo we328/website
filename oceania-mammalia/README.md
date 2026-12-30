@@ -50,8 +50,8 @@ NeDB 使用 `@seald-io/nedb`：原版 `nedb` 已停止維護，在新版 Node.js
 | 想改什麼 | 檔案（改完重新 `npm start`） |
 | --- | --- |
 | 動物文字、分類、保育狀態 | `public/js/data.js` |
-| 體型、環境音、感官視角、測驗屬性 | `public/js/animal-extra.js` |
-| 照片與錄音 | `public/js/media.js` |
+| 體型、感官視角、測驗屬性 | `public/js/animal-extra.js` |
+| 照片、叫聲與棲地環境音 | `public/js/media.js`（環境音是 `AMBIENT` 與 `HABITAT_SOUND`） |
 | 對比頁場景與去背照 | `public/js/scenes.js`、`public/images/cutouts/` |
 | 按鈕樣式 | `public/css/style.css` 的 `.btn-main` |
 | 自己的叫聲 | `動物id.mp3` 放進 `public/sounds/`，再把 id 加進 `media.js` 的 `LOCAL_CALLS` |
@@ -60,4 +60,4 @@ NeDB 使用 `@seald-io/nedb`：原版 `nedb` 已停止維護，在新版 Node.js
 
 ## 授權
 
-照片與錄音多數為 CC BY-NC：要標示作者，不能用於商業用途。各頁會自動顯示署名，請保留。目擊資料來自 iNaturalist，地圖底圖來自 OpenStreetMap 與 Esri。環境音、感官視角與 3D 模型為示意，不是真實量測資料。
+照片與錄音多數為 CC BY-NC：要標示作者，不能用於商業用途。各頁會自動顯示署名，請保留。目擊資料來自 iNaturalist，地圖底圖來自 OpenStreetMap 與 Esri。棲地環境音為 Wikimedia Commons 與 Xeno-canto 的實地錄音。感官視角與 3D 模型為示意，不是真實量測資料。

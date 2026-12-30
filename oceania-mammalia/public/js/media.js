@@ -52,7 +52,7 @@ const PHOTOS = {
   "red-fox": {"id": 6568074, "ext": "jpg", "by": "Joanne Muis Redwood", "lic": "CC BY-NC"},
   "feral-cat": {"id": 294212361, "ext": "jpg", "by": "chris_barnesoz", "lic": "CC BY-NC"}
 };
-// iNaturalist 上達「研究等級」的真實錄音；沒有列出的動物會改播合成的棲地環境音並註明
+// iNaturalist 上達「研究等級」的真實錄音；沒有列出的動物不會顯示叫聲按鈕
 const RECORDINGS = {
   "tasmanian-devil": {"id": "1309360.m4a", "by": "wellingtonpark", "lic": "CC BY-NC"},
   "tiger-quoll": {"id": "999720.m4a", "by": "larkinc_91", "lic": "CC BY-NC"},
@@ -80,7 +80,29 @@ const RECORDINGS = {
 const LOCAL_CALLS = [];
 // 有真實錄音才會顯示「聆聽叫聲」按鈕
 const hasCall = id => !!RECORDINGS[id] || LOCAL_CALLS.includes(id);
-const LIC_URL = {"CC BY": "by/4.0", "CC BY-NC": "by-nc/4.0", "CC BY-SA": "by-sa/4.0", "CC BY-NC-SA": "by-nc-sa/4.0"};
+// 棲地環境音：全部是實地錄音。只收「錄音地點在該動物分布範圍內、棲地也相符」的檔案，沒有列出的動物不會顯示按鈕
+// commons = Wikimedia Commons 檔案（網頁直接播放）；xc = Xeno-canto 編號（用官方嵌入播放器播放）
+const AMBIENT = {
+  forestNight: {"label": "夜間桉樹林", "place": "澳洲新南威爾斯州藍山，夜間 23:30", "commons": "f/f7/Sonus_naturalis_-_Soundscape_XC446864.mp3", "by": "James Ray", "lic": "CC BY-SA"},
+  forestDay: {"label": "桉樹林", "place": "澳洲新南威爾斯州藍山", "commons": "1/11/Sonus_naturalis_-_Soundscape_XC442756.mp3", "by": "James Ray", "lic": "CC BY-SA"},
+  oldForest: {"label": "老桉樹林的清晨", "place": "澳洲維多利亞州奧特韋角，清晨 6:00", "xc": 935773, "by": "Romuald Mikusek", "lic": "CC BY-NC-SA"},
+  rainforest: {"label": "熱帶雨林的清晨", "place": "澳洲昆士蘭州 Danbulla，清晨 6:00", "xc": 626779, "by": "Meena Haribal", "lic": "CC BY-NC-SA"},
+  rainforestEdge: {"label": "昆士蘭雨林的破曉", "place": "澳洲昆士蘭州 Julatten，破曉 6:00", "xc": 858180, "by": "Ken George", "lic": "CC BY-NC-SA"},
+  woodland: {"label": "鐵皮桉疏林", "place": "澳洲新南威爾斯州皮利加，早上 8:00", "xc": 577240, "by": "Marc Anderson", "lic": "CC BY-NC-ND"},
+  outback: {"label": "內陸乾旱平原", "place": "澳洲新南威爾斯州 White Cliffs，早上 8:00", "xc": 594266, "by": "Marc Anderson", "lic": "CC BY-NC-ND"},
+  lakeNight: {"label": "湖畔溼地的夜晚", "place": "西澳州 Joondalup 湖，夜間 23:00", "xc": 932332, "by": "Eddy Smith", "lic": "CC BY-NC-SA"}
+};
+const HABITAT_SOUND = {
+  "echidna": "forestDay", "tiger-quoll": "forestNight", "antechinus": "woodland", "southern-brown-bandicoot": "oldForest", "long-nosed-bandicoot": "forestNight",
+  "red-kangaroo": "outback", "eastern-grey-kangaroo": "woodland", "tree-kangaroo": "rainforest", "koala": "oldForest", "common-wombat": "forestNight",
+  "sugar-glider": "forestNight", "brushtail-possum": "forestNight", "ringtail-possum": "forestNight", "musky-rat-kangaroo": "rainforest",
+  "grey-headed-flying-fox": "forestNight", "black-flying-fox": "rainforestEdge", "diadem-leaf-nosed-bat": "rainforestEdge", "goulds-wattled-bat": "forestNight",
+  "water-rat": "lakeNight", "black-rat": "forestNight", "wild-boar": "woodland", "red-fox": "forestNight", "feral-cat": "forestNight"
+};
+const ambientOf = id => AMBIENT[HABITAT_SOUND[id]] || null;
+const ambientPage = m => m.commons ? "https://commons.wikimedia.org/wiki/File:" + m.commons.split("/").pop() : "https://xeno-canto.org/" + m.xc;
+const ambientCredit = m => `<a href="${ambientPage(m)}" target="_blank" rel="noopener">${m.by}</a>（<a href="https://creativecommons.org/licenses/${LIC_URL[m.lic]}/deed.zh-hant" target="_blank" rel="noopener">${m.lic}</a>，${m.commons ? "Wikimedia Commons" : "Xeno-canto"}）`;
+const LIC_URL = {"CC BY": "by/4.0", "CC BY-NC": "by-nc/4.0", "CC BY-SA": "by-sa/4.0", "CC BY-NC-SA": "by-nc-sa/4.0", "CC BY-NC-ND": "by-nc-nd/4.0"};
 
 // w >= 1600 時取原始大圖，其餘取 1024px
 const imgUrl = (a, w = 800) => {

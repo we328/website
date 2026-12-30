@@ -17,68 +17,38 @@
     };
   }
 
-  /* ---------- 棲地環境音（Web Audio 合成） ---------- */
-  const [env, envName] = EXTRA[a.id].env;
-  let amb = null;
-  function startAmbient(type) {
-    const c = new (window.AudioContext || window.webkitAudioContext)();
-    const master = c.createGain(); master.gain.value = 0; master.connect(c.destination);
-    master.gain.linearRampToValueAtTime(0.9, c.currentTime + 1.5);
-    const buf = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = buf.getChannelData(0);
-    let lp = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; lp = (lp + 0.02 * w) / 1.02; d[i] = w * 0.5 + lp * 3; }
-    const layer = (ft, freq, q, gain, lfoHz, depth) => {
-      const s = c.createBufferSource(); s.buffer = buf; s.loop = true;
-      const f = c.createBiquadFilter(); f.type = ft; f.frequency.value = freq; f.Q.value = q;
-      const g = c.createGain(); g.gain.value = gain; s.connect(f); f.connect(g); g.connect(master);
-      if (lfoHz) { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = lfoHz; og.gain.value = depth; o.connect(og); og.connect(g.gain); o.start(); }
-      s.start();
+  /* ---------- 棲地環境音（真實錄音，清單在 js/media.js 的 AMBIENT 與 HABITAT_SOUND） ---------- */
+  const amb = ambientOf(a.id), ambBtn = document.getElementById('ambBtn');
+  if (amb && ambBtn) {
+    const label = ambBtn.querySelector('.bb-text'), note = document.getElementById('ambNote'), box = document.getElementById('ambBox');
+    const credit = `棲地錄音：${ambientCredit(amb)}．錄於${amb.place}`;
+    let audio = null;
+    const paint = (on, text) => { label.textContent = text || (on ? '■ 停止環境音' : `♪ 棲地環境音：${amb.label}`); ambBtn.classList.toggle('sound-on', on); };
+    const stop = () => {
+      if (audio) { audio.onplaying = audio.onerror = null; audio.pause(); audio = null; }
+      box.innerHTML = ''; paint(false);
     };
-    const cricket = gain => {
-      const o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain();
-      o.frequency.value = 4300; g.gain.value = gain; l.type = 'square'; l.frequency.value = 17; lg.gain.value = gain;
-      l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(master); o.start(); l.start();
+    const fail = () => { stop(); note.textContent = '錄音暫時無法載入，請確認網路連線後再試一次。'; };
+    const start = () => {
+      note.innerHTML = credit;
+      if (amb.xc) { // Xeno-canto 官方嵌入播放器，會自動附上作者與授權
+        box.innerHTML = `<iframe class="xc-player" src="https://xeno-canto.org/${amb.xc}/embed?simple=1" title="${amb.label}錄音播放器" scrolling="no" allow="autoplay"></iframe><p class="snd-note">按播放器左邊的 ▶ 開始聆聽。</p>`;
+        return paint(true, '■ 關閉環境音播放器');
+      }
+      const cur = audio = new Audio('https://upload.wikimedia.org/wikipedia/commons/' + amb.commons);
+      cur.loop = true; paint(true, '載入中…');
+      cur.onplaying = () => paint(true); cur.onerror = () => audio === cur && fail();
+      cur.play().catch(() => audio === cur && fail());
     };
-    const blip = (f1, f2, dur, gain, wave) => {
-      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-      o.type = wave || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.linearRampToValueAtTime(f2, t + dur);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + dur * 0.2); g.gain.linearRampToValueAtTime(0, t + dur);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
-    };
-    let alive = true; const timers = [];
-    const every = (fn, lo, hi) => { const loop = () => { if (!alive) return; fn(); timers.push(setTimeout(loop, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(loop, lo * Math.random())); };
-    const chirp = () => { const f = 2400 + Math.random() * 2000; blip(f, f * 1.25, 0.12, 0.05); setTimeout(() => blip(f * 1.2, f * 0.9, 0.1, 0.04), 150); };
-    if (type === 'savanna') { layer('lowpass', 500, 0.7, 0.12, 0.15, 0.08); cricket(0.012); every(chirp, 4000, 9000); }
-    if (type === 'rainforest') { layer('bandpass', 5000, 0.6, 0.10, 0, 0); layer('lowpass', 220, 0.7, 0.10, 0.05, 0.03); every(chirp, 500, 1800); every(() => blip(300, 260, 0.18, 0.05, 'square'), 3000, 7000); }
-    if (type === 'ocean') { layer('lowpass', 700, 0.7, 0.18, 0.1, 0.15); layer('bandpass', 3000, 0.5, 0.02, 0.1, 0.02); }
-    if (type === 'desert') { layer('lowpass', 420, 0.8, 0.16, 0.09, 0.12); layer('bandpass', 1400, 0.8, 0.03, 0.13, 0.03); }
-    if (type === 'cave') { layer('lowpass', 160, 0.7, 0.16, 0.05, 0.04); every(() => blip(1500, 700, 0.07, 0.08), 900, 3200); }
-    if (type === 'reef') { layer('lowpass', 250, 0.7, 0.2, 0.07, 0.05); every(() => blip(400, 900, 0.06, 0.08), 500, 1500); }
-    if (type === 'wetland') { layer('bandpass', 800, 0.5, 0.06, 0.2, 0.03); cricket(0.01); every(() => { blip(250, 230, 0.1, 0.06, 'square'); setTimeout(() => blip(250, 220, 0.1, 0.06, 'square'), 160); }, 700, 1800); }
-    if (type === 'lake') { layer('lowpass', 500, 0.7, 0.10, 0.12, 0.06); layer('lowpass', 400, 0.7, 0.06, 0.3, 0.03); every(chirp, 2500, 6000); }
-    if (type === 'night') { layer('lowpass', 450, 0.7, 0.08, 0.1, 0.05); cricket(0.012); every(() => { blip(420, 380, 0.5, 0.08); setTimeout(() => blip(400, 330, 0.7, 0.08), 700); }, 6000, 11000); }
-    return () => { alive = false; timers.forEach(clearTimeout); master.gain.linearRampToValueAtTime(0, c.currentTime + 0.8); setTimeout(() => c.close(), 1000); };
-  }
-  const amb_btn = document.getElementById('ambBtn');
-  const ambLabel = amb_btn && amb_btn.querySelector('.bb-text');
-  const paintAmb = on => {
-    if (!amb_btn) return;
-    ambLabel.textContent = on ? `■ 停止環境音（${envName}）` : `♪ 棲地環境音：${envName}`;
-    amb_btn.classList.toggle('sound-on', on);
-  };
-  // 播放叫聲時，sound.js 會呼叫 Habitat.stop() 先停掉環境音
-  window.Habitat = {
-    start() { if (!amb) amb = startAmbient(env); },
-    stop() { if (amb) { amb(); amb = null; } paintAmb(false); }
-  };
-  if (amb_btn) {
-    paintAmb(false);
-    amb_btn.onclick = () => {
-      const playing = amb_btn.classList.contains('sound-on');
+    // 播放叫聲時，sound.js 會呼叫 Habitat.stop() 先停掉環境音
+    window.Habitat = { stop };
+    note.innerHTML = credit; paint(false);
+    ambBtn.onclick = () => {
+      if (ambBtn.classList.contains('sound-on')) return stop();
       window.stopCall && stopCall();
-      Habitat.stop();
-      if (!playing) { Habitat.start(); paintAmb(true); }
+      start();
     };
-    addEventListener('pagehide', () => Habitat.stop());
+    addEventListener('pagehide', stop);
   }
 
   /* ---------- 感官視角模擬 ---------- */

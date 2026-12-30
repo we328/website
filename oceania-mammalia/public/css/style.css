@@ -321,3 +321,4 @@ img,canvas{max-width:100%}
 @media (max-width:359.98px){.v3-tools{grid-template-columns:repeat(6,1fr)}}
 .leaflet-container canvas,.leaflet-container img{max-width:none}
 @media (max-width:359.98px){.site-nav .navbar-brand{font-size:1.12rem;margin-right:0}}
+.xc-player{display:block;width:100%;max-width:520px;height:115px;border:0;border-radius:12px;background:#fff;margin:0 0 .5rem}
