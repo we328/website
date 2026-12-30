@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="在地圖上查看大洋洲哺乳動物的真實目擊地點。">
+<title>目擊地圖｜OCEANIA MAMMALIA</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"></head>
+<body><div id="nav"></div><main class="container section"><div class="kicker-serif" style="color:var(--moss)">Map</div>
+<h1 class="display mb-2">目擊地圖</h1><p class="mb-4">選一種動物，看看人們在大洋洲的哪些地方真的遇見過牠。每個點都是一筆公開的觀察紀錄，點開可以看地點、日期與原始出處。</p>
+<div id="app" v-cloak class="row g-3">
+<div class="col-lg-4"><label for="mapSel" class="mb-1">動物</label>
+<select id="mapSel" v-model="id" class="form-select"><optgroup v-for="c in categories" :key="c.id" :label="c.name"><option v-for="a in animals.filter(a=>a.cat===c.id)" :key="a.id" :value="a.id">{{ a.name }}</option></optgroup></select>
+<div v-if="animal" class="map-card"><img :src="img(animal)" :alt="animal.name"><div class="map-info"><h2>{{ animal.name }}</h2><em>{{ animal.latin }}</em>
+<p>{{ animal.habitat }}</p><p class="map-n" aria-live="polite">{{ status }}</p>
+<div class="map-btns"><fx-btn class="btn-sm" @click="fit" :disabled="!points.length">看全部地點</fx-btn><fx-btn class="btn-sm" @click="random">隨機換一種</fx-btn>
+<a class="btn btn-main btn-sm" data-fx="1" :href="'detail.html?id='+animal.id"><span class="bb-text">認識{{ animal.name }}</span><span class="bb-shine" aria-hidden="true"></span></a></div></div></div></div>
+<div class="col-lg-8"><div id="map" role="application" aria-label="目擊地點地圖"></div>
+<p class="map-src">目擊資料：<a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a> 研究等級紀錄，最多顯示 150 筆。點的多寡也受人口與遊客數量影響，不等於族群數量。橘色空心點是為了保護動物而刻意模糊過的位置。</p></div></div></main>
+<div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script><script src="js/animal-extra.js"></script><script src="js/media.js"></script><script src="js/main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script><script src="js/vue-common.js"></script><script src="js/vue-map.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/parallax.js"></script>
+</body></html>

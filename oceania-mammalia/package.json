@@ -1,0 +1,18 @@
+{
+  "name": "oceania-mammalia",
+  "version": "2.0.0",
+  "description": "大洋洲哺乳動物圖鑑：Node.js + Express + NeDB + Vue 3 + GSAP + Three.js + Leaflet",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node server.js --seed",
+    "map": "node server.js --map"
+  },
+  "dependencies": {
+    "@seald-io/nedb": "^4.1.2",
+    "compression": "^1.7.5",
+    "express": "^4.22.0"
+  }
+}
