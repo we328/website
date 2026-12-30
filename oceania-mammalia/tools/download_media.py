@@ -6,7 +6,7 @@
 import json, re, time, urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "public"
 text = (ROOT / "js" / "media.js").read_text(encoding="utf-8")
 block = lambda name: json.loads(re.search(r"const " + name + r" = (\{.*?\n\});", text, re.S)[1])
 

@@ -1,4 +1,4 @@
-// 詳細頁新功能：棲地環境音、感官視角模擬、冷知識翻牌與隨機抽卡
+// 詳細頁新功能：棲地環境音、感官視角、冷知識翻牌與隨機抽卡
 (function () {
   const a = ANIMALS.find(x => x.id === new URLSearchParams(location.search).get('id')) || ANIMALS[0];
 
@@ -51,45 +51,65 @@
     addEventListener('pagehide', stop);
   }
 
-  /* ---------- 感官視角模擬 ---------- */
-  const n = a.name;
-  const VIS = {
-    night: [`${n}的夜間視角`, '夜行或晨昏活動的動物，眼睛能在微弱光線下看見周遭。', 'v-owl'],
-    echo: [`${n}的回聲定位`, '發出聲波再接收回音，用聲音「描繪」周圍物體的輪廓。', 'v-orca'],
-    electro: [`${n}的電感應`, '靠喙或吻部的電感受器，偵測獵物活動時的微弱電場，不依賴眼睛。', 'v-orca'],
-    blind: [`${n}的地底世界`, '眼睛已經退化，只能靠觸覺摸索。移動滑鼠或手指，看看「碰得到」的範圍有多小。', 'v-mole'],
-    sound: [`${n}的聽覺地圖`, '把大耳朵貼近地面，聽出地底昆蟲的位置。', 'v-orca'],
-    water: [`${n}的水下視角`, '水會吸收紅光，水下世界偏藍綠，光線隨水波晃動。', 'v-turtle'],
-    surface: [`${n}的水面視角`, '身體泡在水裡，眼睛露出水面，同時留意水上與水下。', 'v-capy'],
-    dichro: [`${n}的色彩世界`, '多數有蹄類只有兩種視錐細胞，不容易分辨紅色與綠色。', 'v-dichro'],
-    smell: [`${n}的視角`, '視力不是牠的強項，更依賴嗅覺來認識周遭。', 'v-elephant'],
-    ground: [`${n}的寬廣視野`, '眼睛長在頭的兩側，視野很寬，方便邊覓食邊警戒。移動滑鼠或手指查看注意的焦點。', 'v-eagle']
-  };
-  const visBtn = document.getElementById('visBtn'), fig = document.querySelector('.d-fig');
-  if (visBtn && fig && VIS[EXTRA[a.id].sense]) {
-    const [vname, vdesc, cls] = VIS[EXTRA[a.id].sense], box = fig.querySelector('.a-img'), label = visBtn.querySelector('.bb-text');
-    label.textContent = `感官視角：${vname}`;
-    document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="edgeFx"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/></filter><filter id="dichroFx" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values=".367 .861 -.228 0 0 .280 .673 .047 0 0 -.012 .043 .969 0 0 0 0 0 1 0"/></filter></svg>');
-    const follow = cls === 'v-eagle' || cls === 'v-mole';
-    let ov = null, cleanup = null;
-    const off = () => { ov && ov.remove(); ov = null; box.classList.remove(cls); cleanup && cleanup(); cleanup = null; label.textContent = `感官視角：${vname}`; visBtn.classList.remove('sound-on'); };
+  /* ---------- 感官視角（依視覺研究數據換算，數據與公式在 js/vision.js） ---------- */
+  const n = a.name, v = typeof VISION !== 'undefined' && VISION[a.id];
+  const visBtn = document.getElementById('visBtn'), fig = document.querySelector('.d-fig'), visBox = document.getElementById('visBox');
+  if (visBtn && fig && v) {
+    const box = fig.querySelector('.a-img'), label = visBtn.querySelector('.bb-text'), blind = v.type === 'blind';
+    label.textContent = '感官視角';
+    const COLOR = {
+      di: `有兩種視錐細胞（人類有三種），${v.nm && v.nm.length > 1 ? `最敏感的光約為 ${v.nm[0]} 與 ${v.nm[1]} 奈米，` : ''}不容易分辨紅色與綠色。畫面用黃與藍代表牠分得出的兩種色調。${v.nm && v.nm[0] < 400 ? '其中一種偏向紫外線，但照片沒有記錄紫外線，這部分無法還原。' : ''}`,
+      mono: '只有一種視錐細胞，幾乎無法分辨顏色，看到的主要是明暗。',
+      rod: '視錐細胞的基因已失去功能，推測只靠感應明暗的桿細胞，看不到顏色。',
+      tri: '可能有三種視錐細胞，但與人類不同，目前沒有可靠的換算方式，所以保留照片原色。',
+      none: '沒有查到這種動物的色覺數據，所以保留照片原色。'
+    };
+    const times = x => { const r = HUMAN_CPD / x; return r < 1.5 ? '與人眼接近' : `約為人眼的 1/${r < 5 ? Math.round(r * 10) / 10 : Math.round(r)}`; };
+    const rows = blind
+      ? [['視覺', '眼睛退化並藏在皮膚下，沒有水晶體與感光細胞，也幾乎沒有視神經連到大腦，因此沒有畫面。在沙中活動時不靠視覺。']]
+      : [['色彩', COLOR[v.type]],
+         ['清晰度', v.cpd ? `每一度視角約能分辨 ${v.cpd} 組黑白條紋，${times(v.cpd)}（人眼約 ${HUMAN_CPD} 組）。` : '沒有查到可靠的視力數據，所以不加模糊，實際上可能更不清楚。']];
+    if (v.note) rows.push(['其他感官', v.note]);
+    const kin = [v.cKin && `${blind ? '眼睛構造' : '色彩'}：${v.cKin}`, v.aKin && `清晰度：${v.aKin}`].filter(Boolean);
+    rows.push(['數據對象', kin.length ? `部分數據取自近親或基因推算。${kin.join('；')}。` : '這種動物本身的研究。']);
+    const refs = v.src.map(k => VIS_SRC[k]).concat(v.cpd ? [VIS_SRC.method] : [], v.nm ? [VIS_SRC.pigment] : []);
+    const panel = `<section class="vis-info"><h2>${blind ? `${n}看不見` : `${n}眼中的這張照片`}</h2><dl>${rows.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>
+      <p>${blind ? '全黑的畫面代表沒有視覺，不是牠眼前的黑暗。' : `假設照片橫向佔視野 ${VIEW_DEG} 度，並以白天的光線換算。這是依研究數據推算的畫面，沒有人能直接看到動物腦中的影像。`}</p>
+      <p class="vis-src">研究來源：${refs.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('、')}</p></section>`;
+
+    let ov = null, cut = 50;
+    const size = () => {
+      if (!ov) return;
+      ov.style.height = box.offsetHeight + 'px';
+      const blur = document.getElementById('visBlur');
+      if (blur) blur.setAttribute('stdDeviation', visionMath.sigma(v.cpd, box.offsetWidth).toFixed(3));
+    };
+    const setCut = x => { cut = Math.max(0, Math.min(100, x)); ov.style.setProperty('--cut', cut + '%'); ov.setAttribute('aria-valuenow', Math.round(cut)); };
+    const off = () => { ov.remove(); ov = null; visBox.innerHTML = ''; label.textContent = '感官視角'; visBtn.setAttribute('aria-pressed', 'false'); };
     const on = () => {
-      box.classList.add(cls);
-      ov = document.createElement('div'); ov.className = 'vis-ov'; ov.style.height = box.offsetHeight + 'px';
-      let inner = `<div class="vl ${cls}">`;
-      if (cls === 'v-orca') inner += '<i class="sonar"></i><i class="sonar" style="animation-delay:1s"></i><i class="sonar" style="animation-delay:2.1s"></i>';
-      inner += '</div>' + (follow ? '<i class="ring"></i>' : '');
-      ov.innerHTML = inner + `<div class="vis-tag"><b>${vname}</b>${vdesc}<small>效果為示意模擬，並非真實視覺</small></div>`;
-      fig.appendChild(ov);
-      const vl = ov.querySelector('.vl');
-      if (follow) {
-        const ring = ov.querySelector('.ring');
-        const mv = e => { const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; vl.style.setProperty('--x', x + 'px'); vl.style.setProperty('--y', y + 'px'); ring.style.left = x + 'px'; ring.style.top = y + 'px'; };
-        box.addEventListener('pointermove', mv); cleanup = () => box.removeEventListener('pointermove', mv);
+      if (!blind && !document.getElementById('visFx')) {
+        const m = visionMath.matrix(v) || '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1';
+        document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="visFx" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB">${v.cpd ? '<feGaussianBlur id="visBlur" stdDeviation="1"/>' : ''}<feColorMatrix type="matrix" values="${m}"/></filter></svg>`);
       }
-      label.textContent = `■ 關閉感官視角（${vname}）`; visBtn.classList.add('sound-on');
+      ov = document.createElement('div'); ov.className = 'vis-ov'; ov.tabIndex = 0;
+      ov.setAttribute('role', 'slider'); ov.setAttribute('aria-label', `左邊是人眼，右邊是${n}，左右移動分隔線比較`); ov.setAttribute('aria-valuemin', 0); ov.setAttribute('aria-valuemax', 100);
+      const view = document.createElement('div'); view.className = 'vis-view' + (blind ? ' vis-none' : '');
+      if (!blind) { const c = box.querySelector('img').cloneNode(); c.alt = ''; c.draggable = false; view.appendChild(c); }
+      ov.append(view);
+      ov.insertAdjacentHTML('beforeend', `<i class="vis-line"></i><span class="vis-lb">人眼</span><span class="vis-lb r">${n}</span>`);
+      fig.appendChild(ov); size(); setCut(50);
+      const move = e => { const r = ov.getBoundingClientRect(); setCut((e.clientX - r.left) / r.width * 100); };
+      let drag = false;
+      ov.onpointerdown = e => { drag = true; try { ov.setPointerCapture(e.pointerId); } catch (_) {} move(e); };
+      ov.onpointermove = e => drag && move(e);
+      ov.onpointerup = ov.onpointercancel = () => { drag = false; };
+      ov.onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); setCut(cut + d); } };
+      visBox.innerHTML = panel;
+      label.textContent = '■ 關閉感官視角'; visBtn.setAttribute('aria-pressed', 'true');
+      const r = box.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
     };
     visBtn.onclick = () => (ov ? off() : on());
-    addEventListener('resize', () => ov && (ov.style.height = box.offsetHeight + 'px'));
+    addEventListener('resize', size);
   } else if (visBtn) visBtn.remove();
 })();

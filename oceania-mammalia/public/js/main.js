@@ -46,8 +46,8 @@ if(d){
  <a class="btn btn-main" href="map.html?id=${a.id}">在地圖上看目擊地點</a>
  ${hasCall(a.id)?`<button class="btn btn-main" id="snd" type="button">▶ 聆聽叫聲</button>`:""}
  ${ambientOf(a.id)?`<button class="btn btn-main" id="ambBtn" type="button">♪ 棲地環境音</button>`:""}
- <button class="btn btn-main" id="visBtn" type="button">感官視角模擬</button>
- <a class="btn btn-main" href="animals.html?cat=${a.cat}">返回動物圖鑑</a></div>${hasCall(a.id)?`<p class="snd-note" id="sndNote" aria-live="polite"></p>`:""}${ambientOf(a.id)?`<div id="ambBox"></div><p class="snd-note" id="ambNote" aria-live="polite"></p>`:""}
+ <button class="btn btn-main" id="visBtn" type="button">感官視角</button>
+ <a class="btn btn-main" href="animals.html?cat=${a.cat}">返回動物圖鑑</a></div>${hasCall(a.id)?`<p class="snd-note" id="sndNote" aria-live="polite"></p>`:""}${ambientOf(a.id)?`<div id="ambBox"></div><p class="snd-note" id="ambNote" aria-live="polite"></p>`:""}<div id="visBox"></div>
  <div class="two-col"><section class="d-block"><h2>外觀特徵</h2><p>${a.look}</p></section>
  <section class="d-block"><h2>生活習性</h2><p>${a.habit}</p></section></div>
  <section class="d-block"><h2>棲息環境</h2><p>${a.habitat}</p></section>
