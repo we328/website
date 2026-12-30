@@ -140,12 +140,14 @@ transition:transform .3s ease-in-out,background-color .3s,box-shadow .3s;touch-a
 .vis-line::after{content:"◂ ▸";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ochre);color:var(--dark);font:700 15px/44px var(--sans);text-align:center;white-space:nowrap}
 .vis-lb{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:6px;background:#121214d9;color:#fff;font-size:.82rem;pointer-events:none}
 .vis-lb.r{left:auto;right:10px}
-.vis-info{margin:.2rem 0 1.4rem}
-.vis-info h2{font-size:1.15rem;margin:0 0 .6rem}
-.vis-info dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0 0 .7rem;font-size:.92rem;line-height:1.65}
-.vis-info dt{color:var(--ochre);font-weight:700;white-space:nowrap}.vis-info dd{margin:0}
-.vis-info p{font-size:.8rem;color:#a3aa9f;margin:0 0 .35rem;line-height:1.6}
+.vis-cap{position:absolute;left:0;right:0;bottom:0;padding:2.2rem 14px 12px;background:linear-gradient(transparent,#0b0b0dd9 38%);color:#fff;pointer-events:none}
+.vis-cap p{display:flex;gap:.6rem;align-items:baseline;margin:.15rem 0 0;font-size:.95rem;line-height:1.5}
+.vis-cap b{flex:none;min-width:3em;color:var(--ochre)}
+.vis-info{margin:.2rem 0 1.4rem;font-size:.85rem;color:#a3aa9f}
+.vis-info summary{cursor:pointer;color:#d6dad3;padding:.35rem 0}
+.vis-info p{margin:0 0 .4rem;line-height:1.65}
 .vis-info a{color:inherit;text-decoration:underline;text-underline-offset:3px}.vis-info a:hover{color:var(--ochre)}
+@media(max-width:575.98px){.vis-cap{padding:1.6rem 10px 8px}.vis-cap p{font-size:.8rem;gap:.45rem;line-height:1.4}}
 /* 對比尺 */
 .cmp-pick .form-select{border-radius:8px}
 .cmp-sum{background:var(--ochre);color:var(--dark);padding:.8rem 1.2rem;border-radius:12px;font-size:1.1rem}
@@ -304,4 +306,3 @@ img,canvas{max-width:100%}
 @media (max-width:359.98px){.v3-tools{grid-template-columns:repeat(6,1fr)}}
 .leaflet-container canvas,.leaflet-container img{max-width:none}
 @media (max-width:359.98px){.site-nav .navbar-brand{font-size:1.12rem;margin-right:0}}
-.xc-player{display:block;width:100%;max-width:520px;height:115px;border:0;border-radius:12px;background:#fff;margin:0 0 .5rem}

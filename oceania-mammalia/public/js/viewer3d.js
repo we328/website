@@ -11,7 +11,7 @@
   let ov, renderer, raf, ro, onKey, libs;
 
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const loadLibs = () => (libs = libs || script(CDN + 'build/three.min.js').then(() => script(CDN + 'examples/js/loaders/GLTFLoader.js')).then(() => script('js/fur3d.js')).catch(e => { libs = null; throw e; }));
+  const loadLibs = () => (libs = libs || script(CDN + 'build/three.min.js').then(() => script(CDN + 'examples/js/loaders/GLTFLoader.js')).then(() => script('js/fur3d.js?v=2')).catch(e => { libs = null; throw e; }));
 
   const close = () => {
     cancelAnimationFrame(raf); ro && ro.disconnect();
@@ -42,7 +42,7 @@
         <button class="btn btn-main btn-sm" id="v3auto" type="button"></button>
         <button class="btn btn-main btn-sm" id="v3move" type="button"></button></div>
       <p class="v3-size">${sizeText()}</p>
-      <p class="v3-src">拖曳可以 360° 轉動，雙指或滾輪縮放。模型依照這種動物的體型比例與毛色雕塑而成，是示意模型，不是掃描真實個體。</p></div>`;
+      <p class="v3-src">${modelNote(a.id)}</p></div>`;
     document.body.appendChild(ov);
     document.documentElement.classList.add('v3-open');
     const $ = s => box.querySelector(s), view = $('#v3view');
@@ -80,22 +80,29 @@
     view.appendChild(renderer.domElement);
 
     let gltf;
-    try { gltf = await new THREE.GLTFLoader().loadAsync(`models/${a.id}.glb`); }
+    try { gltf = await new THREE.GLTFLoader().loadAsync(`models/${a.id}.glb?v=2`); }
     catch (e) { return fail(location.protocol === 'file:' ? '請先啟動伺服器（npm start），再從 http://localhost:3000 開啟網站。' : '3D 模型無法載入，請重新整理後再試。'); }
+    const map = await new THREE.TextureLoader().loadAsync(`models/${a.id}.webp?v=2`).catch(() => null); // 實拍照片的毛色
     if (ov !== box) return;
+    if (map) map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
     const water = C.zone !== 'land';
     let shells = phone ? 18 : 28;
-    const animal = FurAnimal.build(gltf, { shells, ...(water ? { key: [1.12, 1.24, 1.28], sky: [0.42, 0.60, 0.70], gnd: [0.10, 0.20, 0.26], dir: [0.25, 1, 0.45] } : {}) });
+    const animal = FurAnimal.build(gltf, { shells, map, ...(water ? { key: [1.12, 1.24, 1.28], sky: [0.42, 0.60, 0.70], gnd: [0.10, 0.20, 0.26], dir: [0.25, 1, 0.45] } : {}) });
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60), group = new THREE.Group(), U = animal.uniforms;
     scene.add(group); group.add(animal.root);
     const bb = new THREE.Box3().setFromObject(animal.root), size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
     animal.root.position.sub(mid);
-    const hang = animal.extras.mode === 'hang', floor = -size.y / 2;
-    if (hang) { // 蝙蝠倒掛的樹枝
-      const r = 0.05, len = 2.6, geo = new THREE.CylinderGeometry(r, r * 0.8, len, 28, 44), p = geo.attributes.position, uv = geo.attributes.uv;
+    const hang = !!animal.extras.branch, ground = (() => { // 影子貼在腳底：只看身體中段，避免被垂下的尾巴拉低
+      let y = Infinity; const v = new THREE.Vector3();
+      gltf.scene.traverse(o => { const p = o.isMesh && o.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i); const d = (v.x - mid.x) / size.x; if (d > -0.12 && d < 0.4 && v.y < y) y = v.y; } });
+      return y < Infinity ? y - mid.y : -size.y / 2;
+    })(), floor = Math.max(-size.y / 2, ground);
+    const br = animal.extras.branch;
+    if (br) { // 倒掛、趴著或攀抱的樹枝（樹皮取自實拍照片）
+      const A = new THREE.Vector3(br[0], br[1], br[2]), B = new THREE.Vector3(br[3], br[4], br[5]), r = br[6], len = A.distanceTo(B) * 1.5, geo = new THREE.CylinderGeometry(r, r * 0.88, len, 28, 60), p = geo.attributes.position, uv = geo.attributes.uv;
       for (let i = 0; i < p.count; i++) {
-        const y = p.getY(i), w = 1 + 0.07 * Math.sin(y * 11) + 0.05 * Math.sin(y * 23 + p.getX(i) * 30);
+        const y = p.getY(i), w = 1 + 0.06 * Math.sin(y * 9) + 0.04 * Math.sin(y * 23 + p.getX(i) * 30);
         p.setX(i, p.getX(i) * w); p.setZ(i, p.getZ(i) * w); const u = uv.getX(i); uv.setXY(i, uv.getY(i) * (len / (r * 9)), u);
       }
       geo.computeVertexNormals();
@@ -103,7 +110,7 @@
       if (ov !== box) return;
       if (tex) { tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping; tex.repeat.set(1, 1.8); tex.offset.y = 0.05; }
       const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial(tex ? { map: tex } : { color: 0x8a7d6c }));
-      m.rotation.x = Math.PI / 2; m.position.set(0.004 - mid.x, size.y / 2 - 0.045, 0); group.add(m); // 爪子握在樹枝上
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); m.position.copy(A).add(B).multiplyScalar(0.5).sub(mid); group.add(m);
       scene.add(new THREE.HemisphereLight(0xffffff, 0x8d857a, 0.8)); const l = new THREE.DirectionalLight(0xffffff, 0.5); l.position.set(1, 3, 3); scene.add(l);
     } else if (!water) { // 腳下的柔和影子
       const c = document.createElement('canvas'); c.width = c.height = 128;

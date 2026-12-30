@@ -47,7 +47,7 @@ if(d){
  ${hasCall(a.id)?`<button class="btn btn-main" id="snd" type="button">▶ 聆聽叫聲</button>`:""}
  ${ambientOf(a.id)?`<button class="btn btn-main" id="ambBtn" type="button">♪ 棲地環境音</button>`:""}
  <button class="btn btn-main" id="visBtn" type="button">感官視角</button>
- <a class="btn btn-main" href="animals.html?cat=${a.cat}">返回動物圖鑑</a></div>${hasCall(a.id)?`<p class="snd-note" id="sndNote" aria-live="polite"></p>`:""}${ambientOf(a.id)?`<div id="ambBox"></div><p class="snd-note" id="ambNote" aria-live="polite"></p>`:""}<div id="visBox"></div>
+ <a class="btn btn-main" href="animals.html?cat=${a.cat}">返回動物圖鑑</a></div>${hasCall(a.id)?`<p class="snd-note" id="sndNote" aria-live="polite"></p>`:""}${ambientOf(a.id)?`<p class="snd-note" id="ambNote" aria-live="polite"></p>`:""}<div id="visBox"></div>
  <div class="two-col"><section class="d-block"><h2>外觀特徵</h2><p>${a.look}</p></section>
  <section class="d-block"><h2>生活習性</h2><p>${a.habit}</p></section></div>
  <section class="d-block"><h2>棲息環境</h2><p>${a.habitat}</p></section>
@@ -62,7 +62,7 @@ if(d){
 // 關於頁：自動列出所有照片、去背與 3D 素材、錄音的授權
 const cr=document.getElementById("creditList");
 if(cr) cr.innerHTML=ANIMALS.map(a=>{const p=PHOTOS[a.id],r=RECORDINGS[a.id];
- return `<li><b>${a.name}</b>　照片：${p?`<a href="${photoPage(p)}" target="_blank" rel="noopener">${p.by}</a>（${p.lic}，${photoSite(p)}）`:"尚無授權照片"}${CUTOUTS[a.id]&&CUTOUTS[a.id].photo.id!==(p&&p.id)||CUTOUTS[a.id]&&CUTOUTS[a.id].photo.wiki!==(p&&p.wiki)?`；合成圖：${cutCredit(a.id)}`:""}${r?`；錄音：<a href="https://www.inaturalist.org/sounds/${r.id.split(".")[0]}" target="_blank" rel="noopener">${r.by}</a>（${r.lic}，iNaturalist）`:""}${ambientOf(a.id)?`；環境音：${ambientCredit(ambientOf(a.id))}`:""}</li>`}).join("");
+ return `<li><b>${a.name}</b>　照片：${p?`<a href="${photoPage(p)}" target="_blank" rel="noopener">${p.by}</a>（${p.lic}，${photoSite(p)}）`:"尚無授權照片"}${CUTOUTS[a.id]&&CUTOUTS[a.id].photo.id!==(p&&p.id)||CUTOUTS[a.id]&&CUTOUTS[a.id].photo.wiki!==(p&&p.wiki)?`；合成圖：${cutCredit(a.id)}`:""}${modelPhoto(a.id)?`；3D 模型：${photoCredit(modelPhoto(a.id))}`:""}${r?`；錄音：<a href="https://www.inaturalist.org/sounds/${r.id.split(".")[0]}" target="_blank" rel="noopener">${r.by}</a>（${r.lic}，iNaturalist）`:""}${ambientOf(a.id)?`；環境音：${ambientCredit(ambientOf(a.id))}`:""}</li>`}).join("");
 
 // 光澤效果改寫自 Uiverse.io by tirth_5172 - https://uiverse.io/tirth_5172/yellow-pug-84 (MIT License, Copyright (c) tirth_5172)
 // 全站按鈕共用 .btn-main；這裡把文字包起來並加上滑過時的光澤，動態產生的按鈕也會自動套用

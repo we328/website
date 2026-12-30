@@ -81,27 +81,29 @@ const LOCAL_CALLS = [];
 // 有真實錄音才會顯示「聆聽叫聲」按鈕
 const hasCall = id => !!RECORDINGS[id] || LOCAL_CALLS.includes(id);
 // 棲地環境音：全部是實地錄音。只收「錄音地點在該動物分布範圍內、棲地也相符」的檔案，沒有列出的動物不會顯示按鈕
-// commons = Wikimedia Commons 檔案（網頁直接播放）；xc = Xeno-canto 編號（用官方嵌入播放器播放）
+// commons = Wikimedia Commons 檔案；inat = iNaturalist 錄音。兩種都由網頁直接播放，按一下就有聲音
 const AMBIENT = {
   forestNight: {"label": "夜間桉樹林", "place": "澳洲新南威爾斯州藍山，夜間 23:30", "commons": "f/f7/Sonus_naturalis_-_Soundscape_XC446864.mp3", "by": "James Ray", "lic": "CC BY-SA"},
+  koalaNight: {"label": "有無尾熊叫聲的夜間桉樹林", "place": "澳洲新南威爾斯州藍山，夜間 23:30，錄到無尾熊的叫聲", "commons": "2/20/Sonus_naturalis_-_Soundscape_XC446868.mp3", "by": "James Ray", "lic": "CC BY-SA"},
   forestDay: {"label": "桉樹林", "place": "澳洲新南威爾斯州藍山", "commons": "1/11/Sonus_naturalis_-_Soundscape_XC442756.mp3", "by": "James Ray", "lic": "CC BY-SA"},
-  oldForest: {"label": "老桉樹林的清晨", "place": "澳洲維多利亞州奧特韋角，清晨 6:00", "xc": 935773, "by": "Romuald Mikusek", "lic": "CC BY-NC-SA"},
-  rainforest: {"label": "熱帶雨林的清晨", "place": "澳洲昆士蘭州 Danbulla，清晨 6:00", "xc": 626779, "by": "Meena Haribal", "lic": "CC BY-NC-SA"},
-  rainforestEdge: {"label": "昆士蘭雨林的破曉", "place": "澳洲昆士蘭州 Julatten，破曉 6:00", "xc": 858180, "by": "Ken George", "lic": "CC BY-NC-SA"},
-  woodland: {"label": "鐵皮桉疏林", "place": "澳洲新南威爾斯州皮利加，早上 8:00", "xc": 577240, "by": "Marc Anderson", "lic": "CC BY-NC-ND"},
-  outback: {"label": "內陸乾旱平原", "place": "澳洲新南威爾斯州 White Cliffs，早上 8:00", "xc": 594266, "by": "Marc Anderson", "lic": "CC BY-NC-ND"},
-  lakeNight: {"label": "湖畔溼地的夜晚", "place": "西澳州 Joondalup 湖，夜間 23:00", "xc": 932332, "by": "Eddy Smith", "lic": "CC BY-NC-SA"}
+  forestDawn: {"label": "桉樹林的清晨", "place": "澳洲新南威爾斯州藍山，清晨 7:00", "commons": "1/11/Sonus_naturalis_-_Soundscape_XC443104.mp3", "by": "James Ray", "lic": "CC BY-SA"},
+  forestDusk: {"label": "桉樹林的黃昏蟲鳴與蛙鳴", "place": "澳洲新南威爾斯州藍山，傍晚 20:10", "commons": "9/9a/Sonus_naturalis_-_Soundscape_XC446158.mp3", "by": "James Ray", "lic": "CC BY-SA"},
+  rainforest: {"label": "熱帶雨林的破曉鳥鳴", "place": "澳洲昆士蘭州庫蘭達，破曉 5:53", "inat": "557967.wav", "by": "Pete Woodall", "lic": "CC BY-NC"},
+  outback: {"label": "內陸乾旱平原的鳥鳴", "place": "澳洲南澳州 Ediacara，中午 12:04", "inat": "2253962.mp3", "by": "Matthew Connors", "lic": "CC BY-NC"},
+  wetland: {"label": "溼地蛙鳴", "place": "澳洲維多利亞州吉朗的小溼地，下午 14:55", "inat": "1140038.m4a", "by": "ashgirl2023", "lic": "CC BY-NC"},
+  grassCrickets: {"label": "草叢的蟲鳴", "place": "澳洲維多利亞州克蘭本，下午 15:32", "inat": "1640155.mp3", "by": "James", "lic": "CC BY-NC"}
 };
 const HABITAT_SOUND = {
-  "echidna": "forestDay", "tiger-quoll": "forestNight", "antechinus": "woodland", "southern-brown-bandicoot": "oldForest", "long-nosed-bandicoot": "forestNight",
-  "red-kangaroo": "outback", "eastern-grey-kangaroo": "woodland", "tree-kangaroo": "rainforest", "koala": "oldForest", "common-wombat": "forestNight",
+  "echidna": "forestDay", "tiger-quoll": "forestNight", "southern-brown-bandicoot": "grassCrickets", "long-nosed-bandicoot": "forestNight",
+  "red-kangaroo": "outback", "eastern-grey-kangaroo": "forestDawn", "tree-kangaroo": "rainforest", "koala": "koalaNight", "common-wombat": "forestNight",
   "sugar-glider": "forestNight", "brushtail-possum": "forestNight", "ringtail-possum": "forestNight", "musky-rat-kangaroo": "rainforest",
-  "grey-headed-flying-fox": "forestNight", "black-flying-fox": "rainforestEdge", "diadem-leaf-nosed-bat": "rainforestEdge", "goulds-wattled-bat": "forestNight",
-  "water-rat": "lakeNight", "black-rat": "forestNight", "wild-boar": "woodland", "red-fox": "forestNight", "feral-cat": "forestNight"
+  "grey-headed-flying-fox": "forestNight", "black-flying-fox": "rainforest", "diadem-leaf-nosed-bat": "rainforest", "goulds-wattled-bat": "forestNight",
+  "water-rat": "wetland", "black-rat": "forestNight", "wild-boar": "forestDusk", "red-fox": "forestNight", "feral-cat": "forestNight"
 };
 const ambientOf = id => AMBIENT[HABITAT_SOUND[id]] || null;
-const ambientPage = m => m.commons ? "https://commons.wikimedia.org/wiki/File:" + m.commons.split("/").pop() : "https://xeno-canto.org/" + m.xc;
-const ambientCredit = m => `<a href="${ambientPage(m)}" target="_blank" rel="noopener">${m.by}</a>（<a href="https://creativecommons.org/licenses/${LIC_URL[m.lic]}/deed.zh-hant" target="_blank" rel="noopener">${m.lic}</a>，${m.commons ? "Wikimedia Commons" : "Xeno-canto"}）`;
+const ambientUrl = m => m.commons ? "https://upload.wikimedia.org/wikipedia/commons/" + m.commons : "https://static.inaturalist.org/sounds/" + m.inat;
+const ambientPage = m => m.commons ? "https://commons.wikimedia.org/wiki/File:" + m.commons.split("/").pop() : "https://www.inaturalist.org/sounds/" + m.inat.split(".")[0];
+const ambientCredit = m => `<a href="${ambientPage(m)}" target="_blank" rel="noopener">${m.by}</a>（<a href="https://creativecommons.org/licenses/${LIC_URL[m.lic]}/deed.zh-hant" target="_blank" rel="noopener">${m.lic}</a>，${m.commons ? "Wikimedia Commons" : "iNaturalist"}）`;
 const LIC_URL = {"CC BY": "by/4.0", "CC BY-NC": "by-nc/4.0", "CC BY-SA": "by-sa/4.0", "CC BY-NC-SA": "by-nc-sa/4.0", "CC BY-NC-ND": "by-nc-nd/4.0"};
 
 // w >= 1600 時取原始大圖，其餘取 1024px

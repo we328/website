@@ -71,3 +71,22 @@ const cutCredit = id => {
   const lic = LIC_URL[p.lic] ? `<a href="https://creativecommons.org/licenses/${LIC_URL[p.lic]}/deed.zh-hant" target="_blank" rel="noopener">${p.lic}</a>` : p.lic;
   return `<a href="${photoPage(p)}" target="_blank" rel="noopener">${p.by}</a>（${lic}）${id === "southern-marsupial-mole" ? "，博物館標本" : ""}`;
 };
+
+// 3D 模型的來源照片：輪廓、立體起伏與毛色都取自同一張實拍照；沒有列在這裡的，用的是上面 CUTOUTS 的那張照片
+const MODEL_PHOTOS = {
+  "camel": { id: 70717528, by: "Philipp salzgeber", lic: "CC BY-NC" },
+  "humpback-whale": { id: 337668260, by: "Tobin Sparling", lic: "CC BY-NC" },
+  "nz-fur-seal": { id: 20856, by: "Arthur Chapman", lic: "CC BY-NC-SA" },
+  "tiger-quoll": { id: 99887269, by: "Leonard G.", lic: "公有領域" },
+  "quokka": { id: 2301293, by: "Ry Beaver", lic: "CC BY-NC" },
+  "brumby": { id: 23672580, by: "copper", lic: "CC BY-NC" },
+  "red-kangaroo": { id: 164668615, by: "Nik Borrow", lic: "CC BY-NC" },
+  "wild-boar": { id: 30500419, by: "budak", lic: "CC BY-NC" }
+};
+const MODEL_FROM = { "northern-marsupial-mole": "southern-marsupial-mole" }; // 沒有可用授權的照片，改用同屬近親
+const photoCredit = p => `<a href="${photoPage(p)}" target="_blank" rel="noopener">${p.by}</a>（${LIC_URL[p.lic] ? `<a href="https://creativecommons.org/licenses/${LIC_URL[p.lic]}/deed.zh-hant" target="_blank" rel="noopener">${p.lic}</a>` : p.lic}）`;
+const modelPhoto = id => MODEL_PHOTOS[id] || (CUTOUTS[MODEL_FROM[id] || id] || {}).photo;
+const modelNote = id => {
+  const p = modelPhoto(id), kin = MODEL_FROM[id];
+  return `拖曳可以 360° 轉動，雙指或滾輪縮放。模型依${kin ? "同屬近親南部袋鼴的標本照" : "一張實拍照片"}重建，輪廓與毛色都來自照片${p ? "：" + photoCredit(p) : ""}。照片沒拍到的另一側與被遮住的部位是推算的，不是掃描真實個體。`;
+};

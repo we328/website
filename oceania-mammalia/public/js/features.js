@@ -20,22 +20,18 @@
   /* ---------- 棲地環境音（真實錄音，清單在 js/media.js 的 AMBIENT 與 HABITAT_SOUND） ---------- */
   const amb = ambientOf(a.id), ambBtn = document.getElementById('ambBtn');
   if (amb && ambBtn) {
-    const label = ambBtn.querySelector('.bb-text'), note = document.getElementById('ambNote'), box = document.getElementById('ambBox');
+    const label = ambBtn.querySelector('.bb-text'), note = document.getElementById('ambNote');
     const credit = `棲地錄音：${ambientCredit(amb)}．錄於${amb.place}`;
     let audio = null;
     const paint = (on, text) => { label.textContent = text || (on ? '■ 停止環境音' : `♪ 棲地環境音：${amb.label}`); ambBtn.classList.toggle('sound-on', on); };
     const stop = () => {
       if (audio) { audio.onplaying = audio.onerror = null; audio.pause(); audio = null; }
-      box.innerHTML = ''; paint(false);
+      paint(false);
     };
     const fail = () => { stop(); note.textContent = '錄音暫時無法載入，請確認網路連線後再試一次。'; };
     const start = () => {
       note.innerHTML = credit;
-      if (amb.xc) { // Xeno-canto 官方嵌入播放器，會自動附上作者與授權
-        box.innerHTML = `<iframe class="xc-player" src="https://xeno-canto.org/${amb.xc}/embed?simple=1" title="${amb.label}錄音播放器" scrolling="no" allow="autoplay"></iframe><p class="snd-note">按播放器左邊的 ▶ 開始聆聽。</p>`;
-        return paint(true, '■ 關閉環境音播放器');
-      }
-      const cur = audio = new Audio('https://upload.wikimedia.org/wikipedia/commons/' + amb.commons);
+      const cur = audio = new Audio(ambientUrl(amb));
       cur.loop = true; paint(true, '載入中…');
       cur.onplaying = () => paint(true); cur.onerror = () => audio === cur && fail();
       cur.play().catch(() => audio === cur && fail());
@@ -57,25 +53,24 @@
   if (visBtn && fig && v) {
     const box = fig.querySelector('.a-img'), label = visBtn.querySelector('.bb-text'), blind = v.type === 'blind';
     label.textContent = '感官視角';
-    const COLOR = {
-      di: `有兩種視錐細胞（人類有三種），${v.nm && v.nm.length > 1 ? `最敏感的光約為 ${v.nm[0]} 與 ${v.nm[1]} 奈米，` : ''}不容易分辨紅色與綠色。畫面用黃與藍代表牠分得出的兩種色調。${v.nm && v.nm[0] < 400 ? '其中一種偏向紫外線，但照片沒有記錄紫外線，這部分無法還原。' : ''}`,
-      mono: '只有一種視錐細胞，幾乎無法分辨顏色，看到的主要是明暗。',
-      rod: '視錐細胞的基因已失去功能，推測只靠感應明暗的桿細胞，看不到顏色。',
-      tri: '可能有三種視錐細胞，但與人類不同，目前沒有可靠的換算方式，所以保留照片原色。',
-      none: '沒有查到這種動物的色覺數據，所以保留照片原色。'
-    };
-    const times = x => { const r = HUMAN_CPD / x; return r < 1.5 ? '與人眼接近' : `約為人眼的 1/${r < 5 ? Math.round(r * 10) / 10 : Math.round(r)}`; };
-    const rows = blind
-      ? [['視覺', '眼睛退化並藏在皮膚下，沒有水晶體與感光細胞，也幾乎沒有視神經連到大腦，因此沒有畫面。在沙中活動時不靠視覺。']]
-      : [['色彩', COLOR[v.type]],
-         ['清晰度', v.cpd ? `每一度視角約能分辨 ${v.cpd} 組黑白條紋，${times(v.cpd)}（人眼約 ${HUMAN_CPD} 組）。` : '沒有查到可靠的視力數據，所以不加模糊，實際上可能更不清楚。']];
-    if (v.note) rows.push(['其他感官', v.note]);
-    const kin = [v.cKin && `${blind ? '眼睛構造' : '色彩'}：${v.cKin}`, v.aKin && `清晰度：${v.aKin}`].filter(Boolean);
-    rows.push(['數據對象', kin.length ? `部分數據取自近親或基因推算。${kin.join('；')}。` : '這種動物本身的研究。']);
+    // 圖上的說明：每句都用「原因，所以畫面怎麼變」，對應到右半邊看得見的變化
+    const r = v.cpd ? HUMAN_CPD / v.cpd : 0, part = r < 5 ? Math.round(r * 10) / 10 : Math.round(r);
+    const color = {
+      di: '分不出紅與綠，所以都變成相近的黃綠色',
+      mono: '幾乎看不到顏色，所以只剩黑白明暗',
+      rod: '看不到顏色，所以只剩黑白明暗',
+      tri: '還沒有可靠的換算方式，所以保留原色',
+      none: '查不到色覺數據，所以保留原色'
+    }[v.type];
+    const sharp = !v.cpd ? '查不到視力數據，所以沒有調整' : r < 1.5 ? '與人眼接近，所以幾乎一樣清楚'
+      : `約為人眼的 1/${part}，所以${r >= 20 ? '只剩大塊輪廓' : r >= 5 ? '細節糊在一起' : '細小紋路變淡'}`;
+    const cap = blind ? `<p><b>視覺</b><span>眼睛退化、藏在皮膚下，所以看不到畫面</span></p>` : `<p><b>顏色</b><span>${color}</span></p><p><b>清晰度</b><span>${sharp}</span></p>`;
+    const kin = [v.cKin && `${blind ? '眼睛構造' : '色彩'}取自${v.cKin}`, v.aKin && `清晰度取自${v.aKin}`].filter(Boolean);
     const refs = v.src.map(k => VIS_SRC[k]).concat(v.cpd ? [VIS_SRC.method] : [], v.nm ? [VIS_SRC.pigment] : []);
-    const panel = `<section class="vis-info"><h2>${blind ? `${n}看不見` : `${n}眼中的這張照片`}</h2><dl>${rows.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>
-      <p>${blind ? '全黑的畫面代表沒有視覺，不是牠眼前的黑暗。' : `假設照片橫向佔視野 ${VIEW_DEG} 度，並以白天的光線換算。這是依研究數據推算的畫面，沒有人能直接看到動物腦中的影像。`}</p>
-      <p class="vis-src">研究來源：${refs.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('、')}</p></section>`;
+    const panel = `<details class="vis-info"><summary>這個畫面怎麼來的？</summary>
+      <p>${blind ? '全黑代表沒有視覺，不是牠眼前的黑暗。' : `依視覺研究的數據推算，不是動物腦中的真實影像。假設照片橫向佔視野 ${VIEW_DEG} 度，以白天的光線換算。`}${v.cpd ? `牠每一度視角約能分辨 ${v.cpd} 組黑白條紋，人眼約 ${HUMAN_CPD} 組。` : ''}${v.nm && v.nm[0] < 400 ? '牠還能感應紫外線，但照片沒有記錄，無法還原。' : ''}${v.note || ''}</p>
+      <p>${kin.length ? `部分數據以近親代替：${kin.join('；')}。` : '數據來自這種動物本身的研究。'}</p>
+      <p class="vis-src">研究來源：${refs.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('、')}</p></details>`;
 
     let ov = null, cut = 50;
     const size = () => {
@@ -92,11 +87,11 @@
         document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="visFx" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB">${v.cpd ? '<feGaussianBlur id="visBlur" stdDeviation="1"/>' : ''}<feColorMatrix type="matrix" values="${m}"/></filter></svg>`);
       }
       ov = document.createElement('div'); ov.className = 'vis-ov'; ov.tabIndex = 0;
-      ov.setAttribute('role', 'slider'); ov.setAttribute('aria-label', `左邊是人眼，右邊是${n}，左右移動分隔線比較`); ov.setAttribute('aria-valuemin', 0); ov.setAttribute('aria-valuemax', 100);
+      ov.setAttribute('role', 'slider'); ov.setAttribute('aria-label', `左邊是人眼，右邊是${n}，左右移動分隔線比較`); ov.setAttribute('aria-valuemin', 0); ov.setAttribute('aria-describedby', 'visCap'); ov.setAttribute('aria-valuemax', 100);
       const view = document.createElement('div'); view.className = 'vis-view' + (blind ? ' vis-none' : '');
       if (!blind) { const c = box.querySelector('img').cloneNode(); c.alt = ''; c.draggable = false; view.appendChild(c); }
       ov.append(view);
-      ov.insertAdjacentHTML('beforeend', `<i class="vis-line"></i><span class="vis-lb">人眼</span><span class="vis-lb r">${n}</span>`);
+      ov.insertAdjacentHTML('beforeend', `<i class="vis-line"></i><span class="vis-lb">人眼</span><span class="vis-lb r">${n}</span><div class="vis-cap" id="visCap">${cap}</div>`);
       fig.appendChild(ov); size(); setCut(50);
       const move = e => { const r = ov.getBoundingClientRect(); setCut((e.clientX - r.left) / r.width * 100); };
       let drag = false;
