@@ -57,7 +57,7 @@ NeDB 使用 `@seald-io/nedb`：原版 `nedb` 已停止維護，在新版 Node.js
 | 按鈕樣式 | `public/css/style.css` 的 `.btn-main` |
 | 自己的叫聲 | `動物id.mp3` 放進 `public/sounds/`，再把 id 加進 `media.js` 的 `LOCAL_CALLS` |
 
-`models/動物id.glb` 是由一張實拍照片重建的實體模型（輪廓與立體起伏取自照片，沒拍到的部位為推算），`models/動物id.webp` 是取自同一張照片的毛色貼圖，兩個檔案要放在一起。毛髮與動作是網頁即時計算的，匯入 Blender 只會看到身體。
+`models/動物id.glb` 是由實拍照片重建的實體模型（輪廓與立體起伏取自照片，左右鏡射對稱，沒拍到的部位為推算），`models/動物id.webp` 是取自照片的毛色貼圖，兩個檔案要放在一起。毛髮與動作是網頁即時計算的，匯入 Blender 只會看到身體。
 
 ## 授權
 

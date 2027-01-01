@@ -25,15 +25,16 @@
     let audio = null;
     const paint = (on, text) => { label.textContent = text || (on ? '■ 停止環境音' : `♪ 棲地環境音：${amb.label}`); ambBtn.classList.toggle('sound-on', on); };
     const stop = () => {
-      if (audio) { audio.onplaying = audio.onerror = null; audio.pause(); audio = null; }
+      if (audio) { audio.onplaying = audio.onended = audio.onerror = null; audio.pause(); audio = null; }
       paint(false);
     };
     const fail = () => { stop(); note.textContent = '錄音暫時無法載入，請確認網路連線後再試一次。'; };
     const start = () => {
       note.innerHTML = credit;
       const cur = audio = new Audio(ambientUrl(amb));
-      cur.loop = true; paint(true, '載入中…');
-      cur.onplaying = () => paint(true); cur.onerror = () => audio === cur && fail();
+      paint(true, '載入中…');
+      cur.onplaying = () => paint(true); cur.onended = stop; // 播完一次就停
+      cur.onerror = () => audio === cur && fail();
       cur.play().catch(() => audio === cur && fail());
     };
     // 播放叫聲時，sound.js 會呼叫 Habitat.stop() 先停掉環境音

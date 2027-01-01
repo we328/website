@@ -86,7 +86,8 @@ const MODEL_PHOTOS = {
 const MODEL_FROM = { "northern-marsupial-mole": "southern-marsupial-mole" }; // 沒有可用授權的照片，改用同屬近親
 const photoCredit = p => `<a href="${photoPage(p)}" target="_blank" rel="noopener">${p.by}</a>（${LIC_URL[p.lic] ? `<a href="https://creativecommons.org/licenses/${LIC_URL[p.lic]}/deed.zh-hant" target="_blank" rel="noopener">${p.lic}</a>` : p.lic}）`;
 const modelPhoto = id => MODEL_PHOTOS[id] || (CUTOUTS[MODEL_FROM[id] || id] || {}).photo;
+const MODEL_HEADS = { "quokka": { id: 2301295, by: "Ry Beaver", lic: "CC BY-NC" } }; // 頭部另外用一張正面照
 const modelNote = id => {
-  const p = modelPhoto(id), kin = MODEL_FROM[id];
-  return `拖曳可以 360° 轉動，雙指或滾輪縮放。模型依${kin ? "同屬近親南部袋鼴的標本照" : "一張實拍照片"}重建，輪廓與毛色都來自照片${p ? "：" + photoCredit(p) : ""}。照片沒拍到的另一側與被遮住的部位是推算的，不是掃描真實個體。`;
+  const p = modelPhoto(id), h = MODEL_HEADS[id], kin = MODEL_FROM[id];
+  return `拖曳可以 360° 轉動，雙指或滾輪縮放。模型依${kin ? "同屬近親南部袋鼴的標本照" : "實拍照片"}重建，毛色與輪廓取自照片${p ? "：" + photoCredit(p) + (h ? "、頭部 " + photoCredit(h) : "") : ""}。左右以鏡射做成對稱，照片沒拍到的部位（背面、部分腳掌與眼瞼）是推算的，不是掃描真實個體。`;
 };

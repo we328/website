@@ -11,7 +11,7 @@
   let ov, renderer, raf, ro, onKey, libs;
 
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const loadLibs = () => (libs = libs || script(CDN + 'build/three.min.js').then(() => script(CDN + 'examples/js/loaders/GLTFLoader.js')).then(() => script('js/fur3d.js?v=2')).catch(e => { libs = null; throw e; }));
+  const loadLibs = () => (libs = libs || script(CDN + 'build/three.min.js').then(() => script(CDN + 'examples/js/loaders/GLTFLoader.js')).then(() => script('js/fur3d.js?v=3')).catch(e => { libs = null; throw e; }));
 
   const close = () => {
     cancelAnimationFrame(raf); ro && ro.disconnect();
@@ -80,15 +80,15 @@
     view.appendChild(renderer.domElement);
 
     let gltf;
-    try { gltf = await new THREE.GLTFLoader().loadAsync(`models/${a.id}.glb?v=2`); }
+    try { gltf = await new THREE.GLTFLoader().loadAsync(`models/${a.id}.glb?v=3`); }
     catch (e) { return fail(location.protocol === 'file:' ? '請先啟動伺服器（npm start），再從 http://localhost:3000 開啟網站。' : '3D 模型無法載入，請重新整理後再試。'); }
-    const map = await new THREE.TextureLoader().loadAsync(`models/${a.id}.webp?v=2`).catch(() => null); // 實拍照片的毛色
+    const map = await new THREE.TextureLoader().loadAsync(`models/${a.id}.webp?v=3`).catch(() => null); // 實拍照片的毛色
     if (ov !== box) return;
     if (map) map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
     const water = C.zone !== 'land';
     let shells = phone ? 18 : 28;
-    const animal = FurAnimal.build(gltf, { shells, map, ...(water ? { key: [1.12, 1.24, 1.28], sky: [0.42, 0.60, 0.70], gnd: [0.10, 0.20, 0.26], dir: [0.25, 1, 0.45] } : {}) });
+    const animal = FurAnimal.build(gltf, { shells, map, ...(water ? { key: [0.56, 0.62, 0.64], sky: [0.78, 0.96, 1.04], gnd: [0.34, 0.46, 0.52], dir: [0.2, 1, 0.35] } : {}) });
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60), group = new THREE.Group(), U = animal.uniforms;
     scene.add(group); group.add(animal.root);
     const bb = new THREE.Box3().setFromObject(animal.root), size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
